@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="말차 영단어장">
+<meta name="theme-color" content="#F6F4EE">
+<title>말차 영단어장</title>
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --bg-elev: #FFFFFF;
+    --bg-soft: #EDEAE0;
+    --ink: #1F261E;
+    --ink-muted: #667063;
+    --ink-faint: #98A194;
+    --line: #E2DEC9;
+    --matcha: #4E7A51;
+    --matcha-deep: #395D3C;
+    --matcha-soft: #E5EFE2;
+    --matcha-ink: #274329;
+    --amber: #C97A2B;
+    --amber-soft: #F9EEDB;
+    --rose: #B84A4A;
+    --rose-soft: #F9E3E3;
+    --shadow: 0 8px 24px rgba(31, 38, 30, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141814;
+      --bg-elev: #1D231D;
+      --bg-soft: #262E25;
+      --ink: #EDF1EA;
+      --ink-muted: #A1AC9D;
+      --ink-faint: #6B7568;
+      --line: #2D362C;
+      --matcha: #77A97A;
+      --matcha-deep: #91BF94;
+      --matcha-soft: #223223;
+      --matcha-ink: #CFE6CF;
+      --amber: #E29B4D;
+      --amber-soft: #332719;
+      --rose: #DF6B6B;
+      --rose-soft: #382121;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--matcha-soft);
+    color: var(--matcha);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--matcha);
+    flex-shrink: 0;
+  }
+
+  /* Bookshelf Home */
+  .shelf-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 540px) {
+    .shelf-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .book-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.12s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .book-card:active { transform: scale(0.985); }
+  .book-card:hover { border-color: var(--matcha); }
+
+  .book-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--matcha);
+  }
+
+  .book-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding-left: 6px;
+  }
+
+  .book-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .book-sub {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .book-footer {
+    padding-left: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .progress-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .progress-meta strong { color: var(--ink); }
+
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--matcha);
+    width: 0%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--bg-soft);
+    padding: 4px;
+    border-radius: 14px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--bg-elev);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .unit-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .unit-strip::-webkit-scrollbar { display: none; }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chip.active {
+    background: var(--matcha-soft);
+    border-color: var(--matcha);
+    color: var(--matcha-ink);
+    font-weight: 600;
+  }
+
+  .stage {
+    perspective: 1200px;
+    min-height: 290px;
+  }
+
+  .flashcard {
+    position: relative;
+    width: 100%;
+    min-height: 290px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .face-back { transform: rotateY(180deg); }
+
+  .face-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  .tag-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--ink-muted);
+  }
+
+  .tag-pill.known {
+    background: var(--matcha-soft);
+    color: var(--matcha-ink);
+  }
+
+  .tag-pill.unit {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  .speak-btn {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .face-center {
+    text-align: center;
+    padding: 12px 4px;
+  }
+
+  .word-en {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(28px, 6vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+
+  .word-pos {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .word-ko {
+    margin: 0;
+    font-size: clamp(22px, 5vw, 28px);
+    font-weight: 700;
+    color: var(--matcha-deep);
+    word-break: keep-all;
+  }
+
+  .word-ex {
+    margin: 12px auto 0;
+    max-width: 520px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    background: var(--bg);
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.5;
+  }
+
+  .face-hint {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--matcha);
+    border-color: var(--matcha);
+    color: #FFFFFF;
+  }
+
+  .btn-again {
+    background: var(--amber-soft);
+    border-color: transparent;
+    color: var(--amber);
+  }
+
+  .btn-know {
+    background: var(--matcha-soft);
+    border-color: transparent;
+    color: var(--matcha-ink);
+  }
+
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .btn-danger {
+    background: var(--rose-soft);
+    border-color: transparent;
+    color: var(--rose);
+  }
+
+  .btn-undo {
+    background: var(--bg-elev);
+    border: 1px dashed var(--amber);
+    color: var(--amber);
+    font-size: 13.5px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    width: 100%;
+  }
+
+  .book-del-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-left: 6px;
+    margin-top: 2px;
+  }
+
+  .quiz-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .quiz-q {
+    text-align: center;
+    padding: 10px 0 4px;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  @media (min-width: 560px) {
+    .quiz-options { grid-template-columns: 1fr 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    padding: 13px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  .opt-btn.correct {
+    background: var(--matcha-soft);
+    border-color: var(--matcha);
+    color: var(--matcha-ink);
+    font-weight: 700;
+  }
+
+  .opt-btn.wrong {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-input, .text-input, .textarea-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    outline: none;
+    min-width: 0;
+  }
+
+  .search-input:focus, .text-input:focus, .textarea-input:focus {
+    border-color: var(--matcha);
+  }
+
+  .textarea-input {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .word-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .word-item {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .word-item-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .word-item-en {
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .word-item-ko {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .word-item-ex {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+
+  .word-item-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .panel p.sub { margin: 0; font-size: 13px; color: var(--ink-muted); }
+
+  .field-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    background: var(--bg-elev);
+    border: 1px dashed var(--line);
+    border-radius: 18px;
+    color: var(--ink-muted);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (min-width: 768px) {
+    .app { padding: 24px 28px calc(44px + env(safe-area-inset-bottom)); gap: 18px; }
+    .shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .word-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .plan-grid, .plan-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card-wrap { max-width: 680px; }
+    .quiz-card { max-width: 760px; margin: 0 auto; width: 100%; }
+  }
+
+  @media (min-width: 1040px) {
+    .word-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="back-btn hidden" id="backToShelfBtn" type="button">← 책장</button>
+      <div class="brand-badge" id="brandBadge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          <path d="M9 10h6"/>
+          <path d="M9 14h4"/>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <h1 id="headerTitle">말차 영단어장</h1>
+        <p id="headerSub">단어장을 골라 복습해 보세요</p>
+      </div>
+    </div>
+    <div class="streak-pill" id="streakBadge" title="연속 정답">🔥 0</div>
+  </header>
+
+  <!-- VIEW 1: BOOKSHELF HOME -->
+  <main id="view-books" style="display:flex; flex-direction:column; gap:14px;">
+    <div class="shelf-grid" id="shelfGrid"></div>
+
+    <div class="panel">
+      <h2>📚 새 단어장 만들기</h2>
+      <p class="sub">경선식, 워드마스터, 수능특강처럼 책·강의별로 따로 모아 둘 수 있어요.</p>
+      <div class="search-row">
+        <input class="text-input" id="newBookInput" placeholder="단어장 이름 (예: 수능특강 영단어)">
+        <button class="btn btn-primary btn-sm" id="addBookBtn" style="flex-shrink:0; padding:0 16px;">만들기</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: INSIDE A BOOK -->
+  <main id="view-book" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+    <section class="progress-card">
+      <div class="progress-meta">
+        <span id="progressLabel">암기 현황</span>
+        <strong id="progressText">0 / 0 외움</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" style="grid-template-columns: repeat(4, 1fr);">
+      <button class="tab-btn active" data-tab="study">복습하기</button>
+      <button class="tab-btn" data-tab="plan">📅 10일 플랜</button>
+      <button class="tab-btn" data-tab="list">단어 목록</button>
+      <button class="tab-btn" data-tab="add">단어 추가</button>
+    </nav>
+
+    <!-- TAB 1: STUDY -->
+    <section id="tab-plan" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h2>📅 경선식 10일 완성 플랜</h2>
+            <p class="sub">하루 5강 · 5 Step 고효율 복습 (1일차~최종 복습)</p>
+          </div>
+          <span class="tag-pill known" id="planProgressPill">0 / 11일</span>
+        </div>
+        <div class="unit-strip" id="planDayStrip"></div>
+      </div>
+      <div id="planStepsArea" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+    <section id="tab-study" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="unit-strip" id="studyUnitStrip"></div>
+
+      <div class="controls-row">
+        <div class="chip-group" id="modeChips">
+          <button class="chip active" data-mode="card">플래시카드</button>
+          <button class="chip" data-mode="quiz">4지선다 퀴즈</button>
+        </div>
+        <div class="chip-group" id="filterChips">
+          <button class="chip active" data-filter="unlearned">외울 단어만</button>
+          <button class="chip" data-filter="starred">⭐ 고른 단어</button>
+          <button class="chip" data-filter="all">전체</button>
+          <button class="chip" id="shuffleToggleBtn" type="button">🔀 랜덤</button>
+        </div>
+      </div>
+
+      <div id="studyArea"></div>
+    </section>
+
+    <!-- TAB 2: LIST -->
+    <section id="tab-list" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="unit-strip" id="listUnitStrip"></div>
+      <input type="search" class="search-input" id="searchInput" placeholder="이 단어장에서 검색...">
+      <div class="controls-row">
+        <div class="chip-group" id="listFilterChips">
+          <button class="chip active" data-lfilter="all">전체</button>
+          <button class="chip" data-lfilter="unlearned">미암기</button>
+          <button class="chip" data-lfilter="known">암기 완료</button>
+        </div>
+      </div>
+      <div class="word-list" id="wordList"></div>
+    </section>
+
+    <!-- TAB 3: ADD -->
+    <section id="tab-add" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="panel">
+        <h2>📂 어디에 넣을까요?</h2>
+        <p class="sub">지금 선택한 강에 단어가 계속 들어가요.</p>
+        <div class="unit-strip" id="addUnitChips"></div>
+        <div class="search-row">
+          <input class="text-input" id="customUnitInput" placeholder="새 강 이름 (예: 4강, Day 1)">
+          <button class="btn btn-sm" id="addUnitBtn" style="flex-shrink:0;">+ 추가</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>✏️ 직접 적어서 넣기</h2>
+        <div>
+          <label class="field-label" for="addEn">영단어</label>
+          <input class="text-input" id="addEn" placeholder="예: ubiquitous">
+        </div>
+        <div>
+          <label class="field-label" for="addKo">뜻</label>
+          <input class="text-input" id="addKo" placeholder="예: 어디에나 있는">
+        </div>
+        <div>
+          <label class="field-label" for="addEx">예문이나 메모 (선택)</label>
+          <input class="text-input" id="addEx" placeholder="예: Smartphones are ubiquitous these days.">
+        </div>
+        <button class="btn btn-primary" id="addSingleBtn">단어장에 넣기</button>
+      </div>
+
+      <div class="panel">
+        <h2>📋 여러 개 한꺼번에 붙여넣기</h2>
+        <p class="sub">한 줄에 하나씩 <strong>단어 : 뜻</strong> 또는 <strong>단어 - 뜻</strong> 형식으로 적어 주세요.</p>
+        <textarea class="textarea-input" id="bulkInput" placeholder="ambiguous : 애매모호한&#10;coherent - 일관성 있는&#10;mitigate : 완화하다"></textarea>
+        <button class="btn btn-primary" id="addBulkBtn">한꺼번에 추가하기</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const DEFAULT_BOOKS = ["경선식 영단어", "워드마스터"];
+  const SEED_WORDS = [{"id": "u1_01", "book": "경선식 영단어", "unit": "1강", "en": "core", "ko": "n. 중심, 핵심 / a. 중심적인, 핵심적인", "pos": "n./a.", "phonetic": "[kɔːr]", "ex": "Their core essence has not been damaged. (그들의 핵심적 본질은 손상되지 않았다.)"}, {"id": "u1_02", "book": "경선식 영단어", "unit": "1강", "en": "contaminate", "ko": "v. 오염시키다, 더럽히다", "pos": "v.", "phonetic": "[kəntǽməneit]", "ex": "contaminated drinking water (오염된 식수)"}, {"id": "u1_03", "book": "경선식 영단어", "unit": "1강", "en": "torture", "ko": "n. 고문, 고통", "pos": "n.", "phonetic": "[tɔ́ːrtʃər]", "ex": "Some prisoners died under torture. (일부 죄수들은 고문을 받고 죽었다.)"}, {"id": "u1_04", "book": "경선식 영단어", "unit": "1강", "en": "germ", "ko": "n. 세균", "pos": "n.", "phonetic": "[dʒə́ːrm]", "ex": "Some germs cause disease. (어떤 세균은 병을 유발시킨다.)"}, {"id": "u1_05", "book": "경선식 영단어", "unit": "1강", "en": "measure", "ko": "v. 재다, 측정하다 / n. 측정, 치수", "pos": "v./n.", "phonetic": "[méʒər]", "ex": "He measured the width of the floor. (그는 바닥의 폭을 측정했다.)"}, {"id": "u1_06", "book": "경선식 영단어", "unit": "1강", "en": "measure ②", "ko": "n. 조치 (take measure: 조치를 취하다)", "pos": "n.", "phonetic": "[méʒər]", "ex": "A number of measures were taken to solve the problem. (그 문제를 해결하기 위해 많은 조치가 취해졌다.)"}, {"id": "u1_07", "book": "경선식 영단어", "unit": "1강", "en": "threat", "ko": "n. 위협, 협박 / v. 위협하다", "pos": "n./v.", "phonetic": "[θret]", "ex": "Someone is threatening to go to war. (누군가 전쟁을 하겠다고 위협하고 있다.)"}, {"id": "u1_08", "book": "경선식 영단어", "unit": "1강", "en": "spoil", "ko": "v. 망치다", "pos": "v.", "phonetic": "[spɔil]", "ex": "Too much help may spoil your child. (너무 많이 도와주면 아이를 망칠 수 있다.)"}, {"id": "u1_09", "book": "경선식 영단어", "unit": "1강", "en": "ax", "ko": "n. 도끼", "pos": "n.", "phonetic": "[æks]", "ex": "He chopped down a tree with an ax. (그는 도끼로 나무 한 그루를 잘라 넘어뜨렸다.)"}, {"id": "u1_10", "book": "경선식 영단어", "unit": "1강", "en": "destination", "ko": "n. 목적지, 목표", "pos": "n.", "phonetic": "[dèstənéiʃən]", "ex": "The train arrived at my destination ten minutes early. (그 기차는 10분 일찍 나의 목적지에 도착했다.)"}, {"id": "u1_11", "book": "경선식 영단어", "unit": "1강", "en": "victim", "ko": "n. 희생자, 피해자", "pos": "n.", "phonetic": "[víktim]", "ex": "The \"offender\" and the \"victim\" usually see the event differently."}, {"id": "u1_12", "book": "경선식 영단어", "unit": "1강", "en": "stand", "ko": "v. 1. 서 있다, 일어서다 2. 견디다, 참다", "pos": "v.", "phonetic": "[stænd]", "ex": "She couldn't stand the noise. (그녀는 소음을 참을 수 없었다.)"}, {"id": "u1_13", "book": "경선식 영단어", "unit": "1강", "en": "conceive", "ko": "v. 생각하다, 상상하다", "pos": "v.", "phonetic": "[kənsíːv]", "ex": "I conceive it to be true. (나는 그것이 사실이라고 생각한다.)"}, {"id": "u1_14", "book": "경선식 영단어", "unit": "1강", "en": "perceive", "ko": "v. 감지하다, 인지하다", "pos": "v.", "phonetic": "[pərsíːv]", "ex": "We tend to perceive the door of a classroom as rectangular."}, {"id": "u1_15", "book": "경선식 영단어", "unit": "1강", "en": "despair", "ko": "n. 절망 / v. 절망하다", "pos": "n./v.", "phonetic": "[dispέər]", "ex": "fight against despair (절망과 싸우다)"}, {"id": "u1_16", "book": "경선식 영단어", "unit": "1강", "en": "drastic", "ko": "a. 과감한, 철저한", "pos": "a.", "phonetic": "[drǽstik]", "ex": "a drastic change (철저한 변화)"}, {"id": "u1_17", "book": "경선식 영단어", "unit": "1강", "en": "soil", "ko": "n. 흙, 땅", "pos": "n.", "phonetic": "[sɔil]", "ex": "The soil here is good for farming. (이곳의 흙은 농사짓기에 좋다.)"}, {"id": "u1_18", "book": "경선식 영단어", "unit": "1강", "en": "species", "ko": "n. (분류상의) 종, 종류", "pos": "n.", "phonetic": "[spíːʃiːz]", "ex": "Each habitat is the home of numerous species. (각각의 서식지는 수많은 종들의 집이다.)"}, {"id": "u1_19", "book": "경선식 영단어", "unit": "1강", "en": "drip", "ko": "v. (액체가) 뚝뚝 떨어지다 / n. 물방울", "pos": "v./n.", "phonetic": "[drip]", "ex": "Water was dripping onto the floor. (물이 바닥 위로 뚝뚝 떨어지고 있었다.)"}, {"id": "u1_20", "book": "경선식 영단어", "unit": "1강", "en": "nod", "ko": "v. (머리를) 끄덕이다", "pos": "v.", "phonetic": "[nad]", "ex": "\"You'll miss this place, won't you?\" Hannah nodded."}, {"id": "u1_21", "book": "경선식 영단어", "unit": "1강", "en": "freezing", "ko": "a. 몹시 추운", "pos": "a.", "phonetic": "[fríːziŋ]", "ex": "The water felt nice and cool, not freezing."}, {"id": "u1_22", "book": "경선식 영단어", "unit": "1강", "en": "urgent", "ko": "a. 긴급한", "pos": "a.", "phonetic": "[ə́ːrdʒənt]", "ex": "an urgent message (긴급한 메시지)"}, {"id": "u1_23", "book": "경선식 영단어", "unit": "1강", "en": "arrange", "ko": "v. 1. 가지런히 하다, 배열하다 2. 예정을 세우다", "pos": "v.", "phonetic": "[əréindʒ]", "ex": "We will contact you to arrange your schedule."}, {"id": "u1_24", "book": "경선식 영단어", "unit": "1강", "en": "frustrate", "ko": "v. 좌절시키다", "pos": "v.", "phonetic": "[frʌ́streit]", "ex": "What frustrates employers most? (무엇이 고용주들을 가장 좌절시키는가?)"}, {"id": "u1_25", "book": "경선식 영단어", "unit": "1강", "en": "chill", "ko": "n. 냉기, 한기 / v. 차갑게 하다", "pos": "n./v.", "phonetic": "[tʃil]", "ex": "There's a chill in the air tonight. (오늘밤은 공기가 차다.)"}, {"id": "u1_26", "book": "경선식 영단어", "unit": "1강", "en": "disgust", "ko": "n. 역겨움 / v. 역겹게 하다", "pos": "n./v.", "phonetic": "[disgʌ́st]", "ex": "The smell of sewage is disgusting. (하수도 냄새는 역겹다.)"}, {"id": "u1_27", "book": "경선식 영단어", "unit": "1강", "en": "bud", "ko": "n. 싹 / v. 싹을 틔우다", "pos": "n./v.", "phonetic": "[bʌd]", "ex": "Look at the small green bud! (저 작고 푸른 싹을 봐!)"}, {"id": "u1_28", "book": "경선식 영단어", "unit": "1강", "en": "conceited", "ko": "a. 자부심이 강한, 자만하는", "pos": "a.", "phonetic": "[kənsíːtid]", "ex": "His conceit drives me crazy. (그의 자만은 나를 미치게 만든다.)"}, {"id": "u1_29", "book": "경선식 영단어", "unit": "1강", "en": "author", "ko": "n. 저자, 작가", "pos": "n.", "phonetic": "[ɔ́ːθər]", "ex": "The author of the book looked so smart. (그 책의 저자는 매우 똑똑해 보였다.)"}, {"id": "u1_30", "book": "경선식 영단어", "unit": "1강", "en": "tickle", "ko": "v. 간지럽게 하다", "pos": "v.", "phonetic": "[tíkl]", "ex": "This blanket tickles me. (이 담요는 나를 간지럽게 한다.)"}, {"id": "u2_01", "book": "경선식 영단어", "unit": "2강", "en": "fairy", "ko": "n. 요정 a. 요정의", "pos": "n./a.", "phonetic": "[fέəri]", "ex": "Do you believe fairies exist? (당신은 요정들이 존재한다고 믿으세요?)"}, {"id": "u2_02", "book": "경선식 영단어", "unit": "2강", "en": "leak", "ko": "n. (기체·액체·비밀 등의) 누출 v. 새다", "pos": "n./v.", "phonetic": "[liːk]", "ex": "Whenever it rains, the roof leaks. (비만 올 때마다 지붕이 샌다.)"}, {"id": "u2_03", "book": "경선식 영단어", "unit": "2강", "en": "soar", "ko": "v. 높이 치솟다, (물가 등이) 치솟다", "pos": "v.", "phonetic": "[sɔːr]", "ex": "The rocket soared up into the air. (로켓은 공중으로 높이 치솟았다.)"}, {"id": "u2_04", "book": "경선식 영단어", "unit": "2강", "en": "murder", "ko": "n. 살인 v. 살해하다", "pos": "n./v.", "phonetic": "[mə́ːrdər]", "ex": "She avenged her father's murder. (그녀는 아버지가 살해된 것에 대해 복수했다.)"}, {"id": "u2_05", "book": "경선식 영단어", "unit": "2강", "en": "divide", "ko": "v. 나누다, 쪼개다", "pos": "v.", "phonetic": "[diváid]", "ex": "Elements of culture can be divided into two categories. (문화의 요소들은 두 개의 범주로 나눠질 수 있다.)"}, {"id": "u2_06", "book": "경선식 영단어", "unit": "2강", "en": "tidy", "ko": "a. 단정한, 깔끔한", "pos": "a.", "phonetic": "[táidi]", "ex": "My room is always tidy. (내 방은 항상 깔끔하다.)"}, {"id": "u2_07", "book": "경선식 영단어", "unit": "2강", "en": "pale", "ko": "a. 창백한, (색깔이) 옅은, 흐릿한", "pos": "a.", "phonetic": "[peil]", "ex": "You look pale. (안색이 좋지 않습니다.)"}, {"id": "u2_08", "book": "경선식 영단어", "unit": "2강", "en": "wipe", "ko": "v. 닦다, 씻다", "pos": "v.", "phonetic": "[waip]", "ex": "The young girl wiped out the table. (그 어린 소녀는 테이블을 닦아냈다.)"}, {"id": "u2_09", "book": "경선식 영단어", "unit": "2강", "en": "lift ①", "ko": "1. v. 들어 올리다 n. 승강기 2. n. (차 등을) 태워주기", "pos": "v./n.", "phonetic": "[lift]", "ex": "I wasn't able to lift the suitcase. (나는 그 가방을 들 수가 없었다.)"}, {"id": "u2_10", "book": "경선식 영단어", "unit": "2강", "en": "lift ②", "ko": "v. (제재를) 해제하다", "pos": "v.", "phonetic": "[lift]", "ex": "Later, however, restrictions were lifted. (그러나 나중에 규제가 해제되었다.)"}, {"id": "u2_11", "book": "경선식 영단어", "unit": "2강", "en": "seed", "ko": "n. 씨, 씨앗", "pos": "n.", "phonetic": "[siːd]", "ex": "A farmer is sowing seeds in the field. (농부가 밭에서 씨를 뿌리고 있다.)"}, {"id": "u2_12", "book": "경선식 영단어", "unit": "2강", "en": "guilty", "ko": "a. 1. 유죄의 2. 죄책감이 드는", "pos": "a.", "phonetic": "[gílti]", "ex": "Kate felt guilty for her negligence. (케이트는 그녀의 나태함에 대해 죄책감을 느꼈다.)"}, {"id": "u2_13", "book": "경선식 영단어", "unit": "2강", "en": "witness", "ko": "v. 목격하다 n. 목격자, 증인", "pos": "v./n.", "phonetic": "[wítnis]", "ex": "Many people witnessed the accident. (많은 사람들이 그 사고를 목격했다.)"}, {"id": "u2_14", "book": "경선식 영단어", "unit": "2강", "en": "launch", "ko": "1. v. (로켓을) 쏘아 올리다 n. 발사 2. v. (사업 등을) 시작하다 n. 시작", "pos": "v./n.", "phonetic": "[lɔːntʃ]", "ex": "The Russian government launched a new rocket. (러시아 정부는 새로운 로켓을 쏘아 올렸다.)"}, {"id": "u2_15", "book": "경선식 영단어", "unit": "2강", "en": "classify", "ko": "v. 분류하다", "pos": "v.", "phonetic": "[klǽsəfài]", "ex": "He classified books by subjects. (그는 책을 주제별로 분류했다.)"}, {"id": "u2_16", "book": "경선식 영단어", "unit": "2강", "en": "deaf", "ko": "a. 청각 장애가 있는, 귀가 먹은", "pos": "a.", "phonetic": "[def]", "ex": "The poor girl has been deaf since birth. (그 불쌍한 소녀는 태어날 때부터 귀가 멀었다.)"}, {"id": "u2_17", "book": "경선식 영단어", "unit": "2강", "en": "pulse", "ko": "n. 1. 맥박 2. 파동, 진동", "pos": "n.", "phonetic": "[pʌls]", "ex": "The doctor could feel her pulse. (그 의사는 그녀의 맥박을 느낄 수 있었다.)"}, {"id": "u2_18", "book": "경선식 영단어", "unit": "2강", "en": "toxic", "ko": "a. 유독한, 유독성의", "pos": "a.", "phonetic": "[tɑ́ksik]", "ex": "Fumes from an automobile are toxic. (자동차 배기가스는 유독하다.)"}, {"id": "u2_19", "book": "경선식 영단어", "unit": "2강", "en": "string ①", "ko": "n. 끈, 줄", "pos": "n.", "phonetic": "[striŋ]", "ex": "You need to bind it with a string. (당신은 끈으로 그것을 묶을 필요가 있다.)"}, {"id": "u2_20", "book": "경선식 영단어", "unit": "2강", "en": "string ②", "ko": "n. 일련, 연속", "pos": "n.", "phonetic": "[striŋ]", "ex": "Black Pink announced a string of hit songs. (블랙핑크는 일련의 히트송들을 발표했다.)"}, {"id": "u2_21", "book": "경선식 영단어", "unit": "2강", "en": "fix", "ko": "v. 1. 고정시키다, (일시·가격 등을) 정하다 2. 수리하다", "pos": "v.", "phonetic": "[fiks]", "ex": "I have to fix my car. (나는 내 차를 수리해야 한다.)"}, {"id": "u2_22", "book": "경선식 영단어", "unit": "2강", "en": "flaw", "ko": "n. 흠, (갈라진) 금, 결점", "pos": "n.", "phonetic": "[flɔː]", "ex": "There is a flaw in the glass. (그 유리에 흠이 있다.)"}, {"id": "u2_23", "book": "경선식 영단어", "unit": "2강", "en": "sore", "ko": "a. 아픈, 쓰린", "pos": "a.", "phonetic": "[sɔːr]", "ex": "I have a sore throat. (나는 목이 아프다.)"}, {"id": "u2_24", "book": "경선식 영단어", "unit": "2강", "en": "dot", "ko": "n. 점 v. 점을 찍다", "pos": "n./v.", "phonetic": "[dɑt]", "ex": "a dotted line (점선)"}, {"id": "u2_25", "book": "경선식 영단어", "unit": "2강", "en": "merchandise", "ko": "n. 상품, 제품", "pos": "n.", "phonetic": "[mə́ːrtʃəndàiz]", "ex": "She bought several pieces of merchandise at the store. (그녀는 그 상점에서 몇 가지 상품을 샀다.)"}, {"id": "u2_26", "book": "경선식 영단어", "unit": "2강", "en": "merchant", "ko": "n. 상인", "pos": "n.", "phonetic": "[mə́ːrtʃənt]", "ex": "The merchant earned a lot of money. (그 상인은 돈을 많이 벌었다.)"}, {"id": "u2_27", "book": "경선식 영단어", "unit": "2강", "en": "emerge", "ko": "v. (물속·어둠 속 등에서) 나오다, 나타나다", "pos": "v.", "phonetic": "[imə́ːrdʒ]", "ex": "The diver emerged from the lake. (그 잠수부가 호수에서 모습을 드러냈다.)"}, {"id": "u2_28", "book": "경선식 영단어", "unit": "2강", "en": "aid", "ko": "v. 돕다 n. 도움", "pos": "v./n.", "phonetic": "[eid]", "ex": "She aided me to cook. (그녀는 내가 요리하는 것을 도와주었다.)"}, {"id": "u2_29", "book": "경선식 영단어", "unit": "2강", "en": "vehicle", "ko": "n. 1. 차량 2. (운송·전달) 수단", "pos": "n.", "phonetic": "[víːikl]", "ex": "Korean vehicles are selling well in the world. (한국 자동차들이 세계에서 잘 팔리고 있다.)"}, {"id": "u2_30", "book": "경선식 영단어", "unit": "2강", "en": "nourish", "ko": "v. 영양분을 주다, 키우다", "pos": "v.", "phonetic": "[nə́ːriʃ]", "ex": "It provides no nourishment and doesn't support growth or health. (그것은 영양을 제공하지 않고, 성장이나 건강에 도움을 주지 않는다.)"}, {"id": "u3_01", "book": "경선식 영단어", "unit": "3강", "en": "commercial", "ko": "a. 상업의, 상업적인", "pos": "a.", "phonetic": "[kəmə́ːrʃəl]", "ex": "the commercial hub of the city (그 도시의 상업 중심지)"}, {"id": "u3_02", "book": "경선식 영단어", "unit": "3강", "en": "chemical", "ko": "a. 화학의, 화학적인", "pos": "a.", "phonetic": "[kémikəl]", "ex": "chemical experiment (화학 실험)"}, {"id": "u3_03", "book": "경선식 영단어", "unit": "3강", "en": "physician", "ko": "n. 의사, 내과 의사", "pos": "n.", "phonetic": "[fizíʃən]", "ex": "Consult with your physician about your health. (담당 의사와 네 건강에 대해 상담해라.)"}, {"id": "u3_04", "book": "경선식 영단어", "unit": "3강", "en": "seldom", "ko": "ad. 거의 ~않다", "pos": "ad.", "phonetic": "[séldəm]", "ex": "We seldom have dinner together. (우리는 함께 저녁식사 하는 일이 별로 없다.)"}, {"id": "u3_05", "book": "경선식 영단어", "unit": "3강", "en": "civilization", "ko": "n. 문명, 개화", "pos": "n.", "phonetic": "[sìvəlizéiʃən]", "ex": "the civilization of China (중국 문명)"}, {"id": "u3_06", "book": "경선식 영단어", "unit": "3강", "en": "wander", "ko": "v. 헤매다, 떠돌아다니다", "pos": "v.", "phonetic": "[wɑ́ndər]", "ex": "Kate was wandering around the room looking at the pictures on the walls. (케이트는 벽에 걸린 그림들을 보면서 방 주위를 어슬렁거렸다.)"}, {"id": "u3_07", "book": "경선식 영단어", "unit": "3강", "en": "consume", "ko": "v. 1. (돈·에너지 등을) 쓰다, 소비하다 2. 먹다, 마시다", "pos": "v.", "phonetic": "[kənsjúːm]", "ex": "My car consumes much gasoline. (내 차는 휘발유를 많이 소모한다.)"}, {"id": "u3_08", "book": "경선식 영단어", "unit": "3강", "en": "diameter", "ko": "n. 지름, 직경", "pos": "n.", "phonetic": "[daiǽmitər]", "ex": "10 centimeters in diameter (직경 10센티미터)"}, {"id": "u3_09", "book": "경선식 영단어", "unit": "3강", "en": "hop", "ko": "v. (깡충) 뛰다", "pos": "v.", "phonetic": "[hɑp]", "ex": "A rabbit was hopping around on the lawn. (토끼 한 마리가 잔디 위에서 이리저리 깡충거리며 뛰어다니고 있었다.)"}, {"id": "u3_10", "book": "경선식 영단어", "unit": "3강", "en": "grasshopper", "ko": "n. 메뚜기", "pos": "n.", "phonetic": "[grǽshɑ̀pər]", "ex": "I'm like the grasshopper who sang all summer. (나는 여름 내내 노래를 부른 메뚜기와 같다.)"}, {"id": "u3_11", "book": "경선식 영단어", "unit": "3강", "en": "gravity", "ko": "n. 중력, 인력", "pos": "n.", "phonetic": "[grǽvəti]", "ex": "the force of gravity (중력의 힘)"}, {"id": "u3_12", "book": "경선식 영단어", "unit": "3강", "en": "gain", "ko": "v. 얻다, 벌다 n. 이익", "pos": "v./n.", "phonetic": "[gein]", "ex": "No pain, no gain. (수고가 없으면 얻는 것도 없다.)"}, {"id": "u3_13", "book": "경선식 영단어", "unit": "3강", "en": "harvest", "ko": "n. 수확, 추수 v. 수확하다", "pos": "n./v.", "phonetic": "[hɑ́ːrvist]", "ex": "We will probably have a good harvest this year. (올해는 풍년이 들 것 같다.)"}, {"id": "u3_14", "book": "경선식 영단어", "unit": "3강", "en": "scholar", "ko": "n. 학자", "pos": "n.", "phonetic": "[skɑ́lər]", "ex": "Fourier and other scholars accompanied the expedition. (푸리에와 다른 학자들은 그 원정에 동반했다.)"}, {"id": "u3_15", "book": "경선식 영단어", "unit": "3강", "en": "quantity", "ko": "n. 양, 수량", "pos": "n.", "phonetic": "[kwɑ́ntəti]", "ex": "As they grow older, the quantity of argument decreases but the quality increases."}, {"id": "u3_16", "book": "경선식 영단어", "unit": "3강", "en": "laundry", "ko": "n. 세탁물, 세탁", "pos": "n.", "phonetic": "[lɔ́ːndri]", "ex": "She is busy doing the laundry. (그녀는 빨래하느라 바쁘다.)"}, {"id": "u3_17", "book": "경선식 영단어", "unit": "3강", "en": "curriculum", "ko": "n. 교과과정", "pos": "n.", "phonetic": "[kəríkjuləm]", "ex": "high school curriculum (고등학교 교과과정)"}, {"id": "u3_18", "book": "경선식 영단어", "unit": "3강", "en": "anxious", "ko": "a. 1. 걱정하는 2. 열망하는", "pos": "a.", "phonetic": "[ǽŋkʃəs]", "ex": "I'm anxious about his health. (나는 그의 건강이 염려된다.)"}, {"id": "u3_19", "book": "경선식 영단어", "unit": "3강", "en": "bar ①", "ko": "n. 막대기, 막대", "pos": "n.", "phonetic": "[bɑːr]", "ex": "He hit a dog with a bar. (그는 막대기로 개를 쳤다.)"}, {"id": "u3_20", "book": "경선식 영단어", "unit": "3강", "en": "bar ②", "ko": "1. n. 술집, 빠 2. v. 막다, 금지하다", "pos": "n./v.", "phonetic": "[bɑːr]", "ex": "Nothing barred him from going. (어떠한 것도 그가 가는 것을 막지 못했다.)"}, {"id": "u3_21", "book": "경선식 영단어", "unit": "3강", "en": "destiny", "ko": "n. 운명", "pos": "n.", "phonetic": "[déstəni]", "ex": "Humans are destined to die. (인간은 죽을 운명을 갖고 있다.)"}, {"id": "u3_22", "book": "경선식 영단어", "unit": "3강", "en": "warrant", "ko": "n. 보증, (수색·체포 등을 위한) 영장 v. 보증하다", "pos": "n./v.", "phonetic": "[wɔ́ːrənt]", "ex": "I warrant this is a good machine. (이것이 좋은 기계임을 제가 보증합니다.)"}, {"id": "u3_23", "book": "경선식 영단어", "unit": "3강", "en": "scream", "ko": "v. 비명을 지르다 n. 비명", "pos": "v./n.", "phonetic": "[skriːm]", "ex": "She screamed in horror. (그녀는 공포에 비명을 질렀다.)"}, {"id": "u3_24", "book": "경선식 영단어", "unit": "3강", "en": "terrific", "ko": "a. 굉장한, 무시무시한, 아주 멋진", "pos": "a.", "phonetic": "[tərífik]", "ex": "a terrific storm (굉장한 폭풍)"}, {"id": "u3_25", "book": "경선식 영단어", "unit": "3강", "en": "quit", "ko": "v. 그만두다, 중지하다", "pos": "v.", "phonetic": "[kwit]", "ex": "I should work harder and quit painting for money."}, {"id": "u3_26", "book": "경선식 영단어", "unit": "3강", "en": "drown", "ko": "v. 익사하다, 익사시키다", "pos": "v.", "phonetic": "[draun]", "ex": "a drowned body (익사체)"}, {"id": "u3_27", "book": "경선식 영단어", "unit": "3강", "en": "share", "ko": "n. 몫 v. 분배하다, 공유하다", "pos": "n./v.", "phonetic": "[ʃɛər]", "ex": "You can have my share of the cake. (내 몫의 케이크를 네가 먹어도 돼.)"}, {"id": "u3_28", "book": "경선식 영단어", "unit": "3강", "en": "store", "ko": "1. n. 가게 2. n. 저장 v. 저장하다", "pos": "n./v.", "phonetic": "[stɔːr]", "ex": "You should store information on computer. (당신은 컴퓨터에 정보를 저장해야 한다.)"}, {"id": "u3_29", "book": "경선식 영단어", "unit": "3강", "en": "reap", "ko": "v. 수확하다", "pos": "v.", "phonetic": "[riːp]", "ex": "The farmer sowed seeds and reaped what he sowed. (농부는 씨를 뿌렸고 그가 뿌렸던 것을 거두었다.)"}, {"id": "u3_30", "book": "경선식 영단어", "unit": "3강", "en": "leap", "ko": "v. 껑충 뛰다 n. (높이, 멀리) 뛰기", "pos": "v./n.", "phonetic": "[liːp]", "ex": "Look before you leap. (뛰기 전에 주위를 살펴라.)"}, {"id": "u4_01", "book": "경선식 영단어", "unit": "4강", "en": "belong", "ko": "v. (~에) 속하다", "pos": "v.", "phonetic": "[bilɔ́ːŋ]", "ex": "I used to belong to a badminton sports club. (나는 전에 배드민턴 스포츠 클럽에 속해 있었다.)"}, {"id": "u4_02", "book": "경선식 영단어", "unit": "4강", "en": "blossom", "ko": "n. 꽃 v. 꽃을 피우다", "pos": "n./v.", "phonetic": "[blɑ́səm]", "ex": "The apple trees are in blossom. (사과나무들이 꽃을 피웠다.)"}, {"id": "u4_03", "book": "경선식 영단어", "unit": "4강", "en": "theory", "ko": "n. 이론", "pos": "n.", "phonetic": "[θíːəri]", "ex": "Darwin's theory of evolution (다윈의 진화론)"}, {"id": "u4_04", "book": "경선식 영단어", "unit": "4강", "en": "locate", "ko": "v. ~에 위치시키다, 위치를 찾아내다", "pos": "v.", "phonetic": "[lóukeit]", "ex": "Our city has only one fire station located downtown."}, {"id": "u4_05", "book": "경선식 영단어", "unit": "4강", "en": "pray", "ko": "v. 기원하다, 기도하다", "pos": "v.", "phonetic": "[prei]", "ex": "Nancy prays every night for the safety of her family."}, {"id": "u4_06", "book": "경선식 영단어", "unit": "4강", "en": "prey", "ko": "n. 먹이, 희생자", "pos": "n.", "phonetic": "[prei]", "ex": "Hawks circled overhead looking for prey. (매들은 먹이를 찾으며 머리 위에서 맴돌았다.)"}, {"id": "u4_07", "book": "경선식 영단어", "unit": "4강", "en": "long", "ko": "1. a. 긴, 오랜 2. v. 간절히 바라다", "pos": "a./v.", "phonetic": "[lɔːŋ]", "ex": "Others helped him express their feelings of longing and loneliness."}, {"id": "u4_08", "book": "경선식 영단어", "unit": "4강", "en": "burst", "ko": "v. 폭발하다, 터지다, 터뜨리다", "pos": "v.", "phonetic": "[bəːrst]", "ex": "She burst that balloon. (그녀가 그 풍선을 터뜨렸다.)"}, {"id": "u4_09", "book": "경선식 영단어", "unit": "4강", "en": "rage", "ko": "n. 분노 v. 분노하다", "pos": "n./v.", "phonetic": "[reidʒ]", "ex": "His father raged at him for his carelessness."}, {"id": "u4_10", "book": "경선식 영단어", "unit": "4강", "en": "outburst", "ko": "n. (감정의) 폭발, 분출, 급격한 증가", "pos": "n.", "phonetic": "[áutbəːrst]", "ex": "When a violent outburst occurs, immediate intervention is required."}, {"id": "u4_11", "book": "경선식 영단어", "unit": "4강", "en": "outrage", "ko": "n. 격분, 격노, 난폭한 행위", "pos": "n.", "phonetic": "[áutreidʒ]", "ex": "She was filled with a sense of outrage. (그녀는 격분에 휩싸였다.)"}, {"id": "u4_12", "book": "경선식 영단어", "unit": "4강", "en": "contend", "ko": "v. 1. 싸우다, 논쟁하다 2. 주장하다", "pos": "v.", "phonetic": "[kənténd]", "ex": "She contended with her brother. (그녀는 오빠와 싸웠다.)"}, {"id": "u4_13", "book": "경선식 영단어", "unit": "4강", "en": "fundamental", "ko": "a. 기본적인, 근본적인, 핵심적인", "pos": "a.", "phonetic": "[fʌ̀ndəméntəl]", "ex": "This is the fundamental flaw. (이것은 근본적인 결함이다.)"}, {"id": "u4_14", "book": "경선식 영단어", "unit": "4강", "en": "innocent", "ko": "a. 무죄의, 아무 잘못(죄)이 없는, 순진한", "pos": "a.", "phonetic": "[ínəsənt]", "ex": "an innocent baby (순진한 아기)"}, {"id": "u4_15", "book": "경선식 영단어", "unit": "4강", "en": "oppose", "ko": "v. 반대하다, 대항하다", "pos": "v.", "phonetic": "[əpóuz]", "ex": "We oppose to any building in the green belt."}, {"id": "u4_16", "book": "경선식 영단어", "unit": "4강", "en": "detach", "ko": "v. 떼어내다", "pos": "v.", "phonetic": "[ditǽtʃ]", "ex": "She detached herself from the group and came over to join me."}, {"id": "u4_17", "book": "경선식 영단어", "unit": "4강", "en": "cease", "ko": "v. 중지하다, 중단되다", "pos": "v.", "phonetic": "[siːs]", "ex": "Our teacher ordered them to cease fighting. (우리 선생님은 그들에게 싸움을 중지하라고 명령했다.)"}, {"id": "u4_18", "book": "경선식 영단어", "unit": "4강", "en": "further", "ko": "a. 그 이상의 ad. 더욱, 더 멀리", "pos": "a./ad.", "phonetic": "[fə́ːrðər]", "ex": "I will tell you further details tomorrow. (더 자세한 것은 내일 말씀 드리겠습니다.)"}, {"id": "u4_19", "book": "경선식 영단어", "unit": "4강", "en": "rapid", "ko": "a. 빠른, 신속한", "pos": "a.", "phonetic": "[rǽpid]", "ex": "a rapid increase in the number of college graduates (대졸자 수의 급속한 증가)"}, {"id": "u4_20", "book": "경선식 영단어", "unit": "4강", "en": "liberal", "ko": "a. 자유주의의, 자유로운", "pos": "a.", "phonetic": "[líbərəl]", "ex": "liberal democracy (자유민주주의)"}, {"id": "u4_21", "book": "경선식 영단어", "unit": "4강", "en": "liberty", "ko": "n. 자유", "pos": "n.", "phonetic": "[líbərti]", "ex": "They give their children a great deal of liberty. (그들은 자녀들에게 많은 자유를 준다.)"}, {"id": "u4_22", "book": "경선식 영단어", "unit": "4강", "en": "voyage", "ko": "n. 항해 v. 항해하다", "pos": "n./v.", "phonetic": "[vɔ́idʒ]", "ex": "Life is compared to a voyage. (인생은 항해에 비유된다.)"}, {"id": "u4_23", "book": "경선식 영단어", "unit": "4강", "en": "continent", "ko": "n. 대륙", "pos": "n.", "phonetic": "[kɑ́ntinənt]", "ex": "African continent (아프리카 대륙)"}, {"id": "u4_24", "book": "경선식 영단어", "unit": "4강", "en": "chase", "ko": "v. 쫓다, 추적하다", "pos": "v.", "phonetic": "[tʃeis]", "ex": "A policeman was chasing after the thief. (경찰관이 그 도둑을 추격하고 있었다.)"}, {"id": "u4_25", "book": "경선식 영단어", "unit": "4강", "en": "kindergarten", "ko": "n. 유치원", "pos": "n.", "phonetic": "[kíndərgɑ̀ːrtən]", "ex": "My oldest son goes to kindergarten. (나의 첫째 아들은 유치원에 다닌다.)"}, {"id": "u4_26", "book": "경선식 영단어", "unit": "4강", "en": "sweat", "ko": "n. 땀 v. 땀을 흘리다", "pos": "n./v.", "phonetic": "[swet]", "ex": "The long climb made us sweat. (오랜 등산으로 우리는 땀이 났다.)"}, {"id": "u4_27", "book": "경선식 영단어", "unit": "4강", "en": "familiar", "ko": "a. 친근한, 잘 알고 있는", "pos": "a.", "phonetic": "[fəmíljər]", "ex": "For the most part, we like things that are familiar to us."}, {"id": "u4_28", "book": "경선식 영단어", "unit": "4강", "en": "efficient", "ko": "a. 효율적인, 능률적인", "pos": "a.", "phonetic": "[ifíʃənt]", "ex": "the efficient use of the machine (기계의 효율적인 사용)"}, {"id": "u4_29", "book": "경선식 영단어", "unit": "4강", "en": "nationality", "ko": "n. 국적", "pos": "n.", "phonetic": "[nӕʃənǽləti]", "ex": "What is your nationality? (당신의 국적은 어디입니까?)"}, {"id": "u4_30", "book": "경선식 영단어", "unit": "4강", "en": "ash", "ko": "n. 재, 화산재, 담뱃재", "pos": "n.", "phonetic": "[ӕʃ]", "ex": "the ashes of a camp-fire (캠프파이어의 재)"}, {"id": "u4_31", "book": "경선식 영단어", "unit": "4강", "en": "ashtray", "ko": "n. 재떨이", "pos": "n.", "phonetic": "[ǽʃtrèi]", "ex": "an ashtray in the shape of a hand (손 모양의 재떨이)"}, {"id": "u5_01", "book": "경선식 영단어", "unit": "5강", "en": "loosen", "ko": "v. 풀다, 느슨하게 하다", "pos": "v.", "phonetic": "[lúːsən]", "ex": "I had to loosen my belt after that huge meal. (그 푸짐한 식사를 한 후 나는 벨트를 풀어야 했다.)"}, {"id": "u5_02", "book": "경선식 영단어", "unit": "5강", "en": "clue", "ko": "n. 실마리, 단서", "pos": "n.", "phonetic": "[kluː]", "ex": "The police officer found a clue. (경찰이 단서를 잡았다.)"}, {"id": "u5_03", "book": "경선식 영단어", "unit": "5강", "en": "greet", "ko": "v. 인사하다, 환영하다", "pos": "v.", "phonetic": "[griːt]", "ex": "welcome greeting (환영 인사)"}, {"id": "u5_04", "book": "경선식 영단어", "unit": "5강", "en": "greed", "ko": "n. 탐욕, 욕심", "pos": "n.", "phonetic": "[griːd]", "ex": "a greedy old man (탐욕스러운 노인)"}, {"id": "u5_05", "book": "경선식 영단어", "unit": "5강", "en": "organ", "ko": "n. 1. (생물의) 기관, 장기 2. 오르간(악기)", "pos": "n.", "phonetic": "[ɔ́ːrgən]", "ex": "human organs (인간 장기)"}, {"id": "u5_06", "book": "경선식 영단어", "unit": "5강", "en": "organic", "ko": "a. 1. 유기농의, 화학비료를 쓰지 않는 2. (인체) 장기의", "pos": "a.", "phonetic": "[ɔːrgǽnik]", "ex": "organic food (유기농 식품)"}, {"id": "u5_07", "book": "경선식 영단어", "unit": "5강", "en": "meal", "ko": "n. 식사, 끼니", "pos": "n.", "phonetic": "[miːl]", "ex": "a meal of chicken and rice (닭고기와 밥으로 된 식사)"}, {"id": "u5_08", "book": "경선식 영단어", "unit": "5강", "en": "ordinary", "ko": "a. 보통의, 평범한", "pos": "a.", "phonetic": "[ɔ́ːrdənèri]", "ex": "He is not an ordinary student. (그는 평범한 학생이 아니다.)"}, {"id": "u5_09", "book": "경선식 영단어", "unit": "5강", "en": "edit", "ko": "v. 편집하다, 수정하다", "pos": "v.", "phonetic": "[édit]", "ex": "My job is to edit authors' writings. (나의 직업은 작가들의 글을 편집하는 것이다.)"}, {"id": "u5_10", "book": "경선식 영단어", "unit": "5강", "en": "extraordinary", "ko": "a. 보통이 아닌, 보기 드문", "pos": "a.", "phonetic": "[ikstrɔ́ːrdənèri]", "ex": "It is an extraordinary event. (그것은 특이한 사건이다.)"}, {"id": "u5_11", "book": "경선식 영단어", "unit": "5강", "en": "edition", "ko": "n. (출판·재판 등과 같은) 판, 호", "pos": "n.", "phonetic": "[idíʃən]", "ex": "a revised edition (개정판)"}, {"id": "u5_12", "book": "경선식 영단어", "unit": "5강", "en": "contrary", "ko": "a. 반대의 n. 정반대", "pos": "a./n.", "phonetic": "[kɑ́ntrəri]", "ex": "The results were contrary to all expectation. (그 결과는 모든 기대에 반하는 것이었다.)"}, {"id": "u5_13", "book": "경선식 영단어", "unit": "5강", "en": "beverage", "ko": "n. 음료, 마실 것", "pos": "n.", "phonetic": "[bévəridʒ]", "ex": "alcoholic beverages (주류)"}, {"id": "u5_14", "book": "경선식 영단어", "unit": "5강", "en": "industry", "ko": "n. 1. 산업 2. 근면", "pos": "n.", "phonetic": "[índəstri]", "ex": "The Industrial Revolution (산업 혁명)"}, {"id": "u5_15", "book": "경선식 영단어", "unit": "5강", "en": "edge", "ko": "n. 모서리, 가장자리", "pos": "n.", "phonetic": "[edʒ]", "ex": "the edge of the bed (침대 모서리)"}, {"id": "u5_16", "book": "경선식 영단어", "unit": "5강", "en": "dramatic", "ko": "a. 극적인, 연극의", "pos": "a.", "phonetic": "[drəmǽtik]", "ex": "My dad noticed dramatic changes in their community."}, {"id": "u5_17", "book": "경선식 영단어", "unit": "5강", "en": "observe", "ko": "v. 1. 관찰하다 2. (규칙 등을) 준수하다", "pos": "v.", "phonetic": "[əbzə́ːrv]", "ex": "She observed the behavior of birds. (그녀는 새의 행동을 관찰했다.)"}, {"id": "u5_18", "book": "경선식 영단어", "unit": "5강", "en": "immediate", "ko": "a. 즉시의, 당장의", "pos": "a.", "phonetic": "[imíːdiət]", "ex": "It's time to take immediate action. (즉각적인 행동을 취할 시간이다.)"}, {"id": "u5_19", "book": "경선식 영단어", "unit": "5강", "en": "board ①", "ko": "1. n. 판자, 게시판 2. v. (차·배·비행기 등을) 타다", "pos": "n./v.", "phonetic": "[bɔːrd]", "ex": "I was thrilled as I boarded the boat. (나는 보트를 탔을 때 스릴을 느꼈다.)"}, {"id": "u5_20", "book": "경선식 영단어", "unit": "5강", "en": "board ②", "ko": "n. 위원회", "pos": "n.", "phonetic": "[bɔːrd]", "ex": "He attended a board meeting. (그는 위원회 미팅에 참석했다.)"}, {"id": "u5_21", "book": "경선식 영단어", "unit": "5강", "en": "aboard", "ko": "ad. (배·비행기 등에) 타고, 탑승하여", "pos": "ad.", "phonetic": "[əbɔ́ːrd]", "ex": "In Egypt I am aboard a houseboat on the Nile. (이집트에서 나는 나일강의 지붕 있는 배 위에 승선해 있다.)"}, {"id": "u5_22", "book": "경선식 영단어", "unit": "5강", "en": "decorate", "ko": "v. 장식하다, 꾸미다", "pos": "v.", "phonetic": "[dékərèit]", "ex": "She decorated the room with flowers. (그녀는 꽃으로 방을 장식했다.)"}, {"id": "u5_23", "book": "경선식 영단어", "unit": "5강", "en": "purchase", "ko": "v. 사다, 구입하다 n. 구입", "pos": "v./n.", "phonetic": "[pə́ːrtʃəs]", "ex": "I found the little notebook I had purchased twenty years earlier."}, {"id": "u5_24", "book": "경선식 영단어", "unit": "5강", "en": "thieve", "ko": "v. 훔치다", "pos": "v.", "phonetic": "[θiːv]", "ex": "The thief ran away as soon as he saw a police officer."}, {"id": "u5_25", "book": "경선식 영단어", "unit": "5강", "en": "theft", "ko": "n. 도둑질, 절도", "pos": "n.", "phonetic": "[θeft]", "ex": "He was accused of car theft. (그는 차량 절도로 고소당했다.)"}, {"id": "u5_26", "book": "경선식 영단어", "unit": "5강", "en": "desert", "ko": "1. n. 사막 2. v. 버리다, 저버리다", "pos": "n./v.", "phonetic": "[dézərt]", "ex": "They explored the desert. (그들은 사막을 탐험했다.)"}, {"id": "u5_27", "book": "경선식 영단어", "unit": "5강", "en": "pot", "ko": "n. 통, 병, 냄비", "pos": "n.", "phonetic": "[pɑt]", "ex": "a coffee pot (커피포트)"}, {"id": "u5_28", "book": "경선식 영단어", "unit": "5강", "en": "sculpture", "ko": "n. 조각, 조각품", "pos": "n.", "phonetic": "[skʌ́lptʃər]", "ex": "a bronze sculpture of Venus (비너스 청동 조각품)"}, {"id": "u5_29", "book": "경선식 영단어", "unit": "5강", "en": "ethnic", "ko": "a. 민족의", "pos": "a.", "phonetic": "[éθnik]", "ex": "Ethnic conflict is tearing the region apart. (종족 갈등이 그 지역을 분열시키고 있다.)"}, {"id": "u5_30", "book": "경선식 영단어", "unit": "5강", "en": "sweep", "ko": "v. 쓸다, 휩쓸다", "pos": "v.", "phonetic": "[swiːp]", "ex": "We swept the snow off the car. (우리는 차에서 눈을 쓸어냈다.)"}, {"id": "u5_31", "book": "경선식 영단어", "unit": "5강", "en": "sweeping", "ko": "a. 광범위한, 전면적인", "pos": "a.", "phonetic": "[swíːpiŋ]", "ex": "But the sweeping beautiful view made the hard climb worthwhile."}];
+
+  const KEY_PREFIX = "mv_word:";
+  const META_STREAK = "mv_meta:streak";
+  const META_CUSTOM_UNITS = "mv_meta:units";
+  const META_BOOKS = "mv_meta:books";
+  const META_DELETED_BOOKS = "mv_meta:deleted_books";
+
+  let currentView = sessionStorage.getItem("mv_ui:view") || "books";
+  let currentBook = sessionStorage.getItem("mv_ui:book") || "경선식 영단어";
+  let activeTab = sessionStorage.getItem("mv_ui:tab") || "study";
+  let studyMode = sessionStorage.getItem("mv_ui:mode") || "card";
+  let studyFilter = sessionStorage.getItem("mv_ui:filter") || "unlearned";
+  let isShuffled = sessionStorage.getItem("mv_ui:shuffle") === "1";
+  let shuffleSeed = Math.random();
+  let studyUnits = [];
+  let listUnits = [];
+  let targetUnit = sessionStorage.getItem("mv_ui:targetUnit") || "1강";
+  let listFilter = "all";
+  let currentIndex = 0;
+  let isFlipped = false;
+  let quizAnswered = false;
+  let pendingDeleteId = null;
+  let pendingDeleteBook = null;
+  let pendingCardDeleteId = null;
+  let lastKnownUndo = null;
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  function loadAllWords() {
+    const map = new Map();
+    SEED_WORDS.forEach((s, idx) => {
+      map.set(s.id, { ...s, known: false, starred: false, wrong: 0, addedAt: 1000 - idx });
+    });
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(KEY_PREFIX)) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k));
+        if (!parsed || !parsed.id) continue;
+        if (parsed.deleted) {
+          map.delete(parsed.id);
+        } else {
+          const prev = map.get(parsed.id) || {};
+          const merged = { ...prev, ...parsed };
+          if (!merged.book) merged.book = "경선식 영단어";
+          if (!merged.unit) merged.unit = "1강";
+          map.set(parsed.id, merged);
+        }
+      } catch (_) {}
+    }
+
+    const list = Array.from(map.values());
+    list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    return list;
+  }
+
+  function saveWordItem(item) {
+    if (!item.book) item.book = currentBook || "경선식 영단어";
+    if (!item.unit) item.unit = targetUnit || "1강";
+    localStorage.setItem(KEY_PREFIX + item.id, JSON.stringify(item));
+  }
+
+  function getDeletedBooks() {
+    try {
+      const raw = localStorage.getItem(META_DELETED_BOOKS);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function getSavedBooks() {
+    const deleted = getDeletedBooks();
+    const set = new Set(DEFAULT_BOOKS.filter(b => !deleted.has(b)));
+    try {
+      const raw = localStorage.getItem(META_BOOKS);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) arr.forEach(b => { if (!deleted.has(b)) set.add(b); });
+    } catch (_) {}
+    loadAllWords().forEach(w => {
+      const b = w.book || "경선식 영단어";
+      if (!deleted.has(b)) set.add(b);
+    });
+    return Array.from(set);
+  }
+
+  function saveBookName(name) {
+    const clean = name.trim();
+    if (!clean) return;
+    const deleted = getDeletedBooks();
+    if (deleted.has(clean)) {
+      deleted.delete(clean);
+      localStorage.setItem(META_DELETED_BOOKS, JSON.stringify(Array.from(deleted)));
+    }
+    const set = new Set(getSavedBooks());
+    set.add(clean);
+    localStorage.setItem(META_BOOKS, JSON.stringify(Array.from(set)));
+  }
+
+  function deleteBook(bookName) {
+    const allWords = loadAllWords();
+    allWords.forEach(w => {
+      if ((w.book || "경선식 영단어") === bookName) {
+        localStorage.setItem(KEY_PREFIX + w.id, JSON.stringify({ id: w.id, deleted: true }));
+      }
+    });
+    try {
+      const raw = localStorage.getItem(META_BOOKS);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        localStorage.setItem(META_BOOKS, JSON.stringify(arr.filter(b => b !== bookName)));
+      }
+    } catch (_) {}
+    const deleted = getDeletedBooks();
+    deleted.add(bookName);
+    localStorage.setItem(META_DELETED_BOOKS, JSON.stringify(Array.from(deleted)));
+    pendingDeleteBook = null;
+    if (currentBook === bookName) {
+      const rest = getSavedBooks();
+      currentBook = rest[0] || "";
+      currentView = "books";
+      sessionStorage.setItem("mv_ui:view", "books");
+      sessionStorage.setItem("mv_ui:book", currentBook);
+    }
+    showToast(`"${bookName}" 단어장을 삭제했어요`);
+    renderBookshelf();
+  }
+
+  function getSavedCustomUnits() {
+    try {
+      const raw = localStorage.getItem(META_CUSTOM_UNITS);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveCustomUnit(name) {
+    const clean = name.trim();
+    if (!clean) return;
+    const units = getSavedCustomUnits();
+    if (!units.includes(clean)) {
+      units.push(clean);
+      localStorage.setItem(META_CUSTOM_UNITS, JSON.stringify(units));
+    }
+  }
+
+  function compareUnitNames(a, b) {
+    const na = a.match(/^(\d+)/);
+    const nb = b.match(/^(\d+)/);
+    if (na && nb) return parseInt(na[1], 10) - parseInt(nb[1], 10);
+    return a.localeCompare(b, "ko");
+  }
+
+  function getBookWords(allWords) {
+    return allWords.filter(w => (w.book || "경선식 영단어") === currentBook);
+  }
+
+  function getExistingUnits(words) {
+    const set = new Set();
+    words.forEach(w => set.add(w.unit || "1강"));
+    return Array.from(set).sort(compareUnitNames);
+  }
+
+  function getSelectableUnits(words) {
+    const set = new Set(["1강", "2강", "3강"]);
+    getSavedCustomUnits().forEach(u => set.add(u));
+    words.forEach(w => set.add(w.unit || "1강"));
+    return Array.from(set).sort(compareUnitNames);
+  }
+
+  function getStreak() {
+    return parseInt(localStorage.getItem(META_STREAK) || "0", 10) || 0;
+  }
+
+  function setStreak(n) {
+    localStorage.setItem(META_STREAK, String(n));
+    document.getElementById("streakBadge").textContent = "🔥 " + n;
+  }
+
+
+  const TEN_DAY_PLAN = [
+    { day: "1일", title: "1일차", s1: null, s2: null, s3: [1,5], s4: [1,5], s5: null },
+    { day: "2일", title: "2일차", s1: [1,5], s2: [1,5], s3: [6,10], s4: [1,10], s5: null },
+    { day: "3일", title: "3일차", s1: [6,10], s2: [1,10], s3: [11,15], s4: [6,15], s5: null },
+    { day: "4일", title: "4일차", s1: [11,15], s2: [1,15], s3: [16,20], s4: [11,20], s5: null },
+    { day: "5일", title: "5일차", s1: [16,20], s2: [1,20], s3: [21,25], s4: [16,25], s5: [1,25] },
+    { day: "6일", title: "6일차", s1: [21,25], s2: [1,25], s3: [26,30], s4: [21,30], s5: null },
+    { day: "7일", title: "7일차", s1: [26,30], s2: [1,30], s3: [31,35], s4: [26,35], s5: null },
+    { day: "8일", title: "8일차", s1: [31,35], s2: [1,35], s3: [36,40], s4: [31,40], s5: null },
+    { day: "9일", title: "9일차", s1: [36,40], s2: [1,40], s3: [41,45], s4: [36,45], s5: null },
+    { day: "10일", title: "10일차", s1: [41,45], s2: [1,45], s3: [46,49], s4: [41,49], s5: null },
+    { day: "복습", title: "최종 복습", s1: [46,49], s2: [1,49], s3: null, s4: [46,49], s5: [1,49] }
+  ];
+
+  let selectedPlanDay = sessionStorage.getItem("ui:planDay") || "1일";
+
+  function planStepKey(day, stepNum) {
+    return "plan:" + day + ":s" + stepNum;
+  }
+
+  function isPlanStepDone(day, stepNum) {
+    return localStorage.getItem(planStepKey(day, stepNum)) === "1";
+  }
+
+  function togglePlanStep(day, stepNum) {
+    const k = planStepKey(day, stepNum);
+    if (localStorage.getItem(k) === "1") localStorage.removeItem(k);
+    else localStorage.setItem(k, "1");
+  }
+
+  function unitsFromRange(range) {
+    if (!range) return [];
+    const arr = [];
+    for (let i = range[0]; i <= range[1]; i++) arr.push(i + "강");
+    return arr;
+  }
+
+  function renderPlan() {
+    const bookWords = getBookWords(loadAllWords());
+    const existingUnits = new Set(getExistingUnits(bookWords));
+    updateProgress(bookWords, []);
+
+    let doneDays = 0;
+    TEN_DAY_PLAN.forEach(d => {
+      const steps = [1,2,3,4,5].filter(n => d["s" + n] !== null);
+      if (steps.length > 0 && steps.every(n => isPlanStepDone(d.day, n))) doneDays++;
+    });
+    const pill = document.getElementById("planProgressPill");
+    if (pill) pill.textContent = `${doneDays} / ${TEN_DAY_PLAN.length}일 완료`;
+
+    const strip = document.getElementById("planDayStrip");
+    strip.innerHTML = TEN_DAY_PLAN.map(d => {
+      const steps = [1,2,3,4,5].filter(n => d["s" + n] !== null);
+      const dayDone = steps.length > 0 && steps.every(n => isPlanStepDone(d.day, n));
+      const active = selectedPlanDay === d.day;
+      return `<button class="chip ${active ? "active" : ""}" data-pday="${escapeHtml(d.day)}">${dayDone ? "✓ " : ""}${escapeHtml(d.day)}</button>`;
+    }).join("");
+
+    strip.querySelectorAll("[data-pday]").forEach(btn => {
+      btn.onclick = () => {
+        selectedPlanDay = btn.getAttribute("data-pday");
+        sessionStorage.setItem("ui:planDay", selectedPlanDay);
+        renderPlan();
+      };
+    });
+
+    const dayObj = TEN_DAY_PLAN.find(d => d.day === selectedPlanDay) || TEN_DAY_PLAN[0];
+    const meta = [
+      { num: 1, name: "Step 1 · 전날 수강 강좌 복습", time: "5분", desc: "어제 배운 전체 단어를 빠르게 훑어요", filter: "all" },
+      { num: 2, name: "Step 2 · 체크 단어 복습", time: "5분", desc: "모르는 단어(미암기)만 집중 복습!", filter: "unlearned" },
+      { num: 3, name: "Step 3 · 강의 수강 및 진도", time: "1시간 40분", desc: "오늘 진도 5강을 듣고 바로 복습해요", filter: "all" },
+      { num: 4, name: "Step 4 · 누적 복습", time: "10분", desc: "최근 10강 전체 단어를 한 번 더 돌려요", filter: "all" },
+      { num: 5, name: "Step 5 · 주간 전체 복습", time: "30~60분", desc: "지금까지 배운 전체 단어를 총복습해요", filter: "all" }
+    ];
+
+    const area = document.getElementById("planStepsArea");
+    area.innerHTML = meta.map(m => {
+      const range = dayObj["s" + m.num];
+      if (!range) {
+        return `
+          <div class="panel" style="opacity:0.55; padding:12px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:14px;">${m.name}</strong>
+              <span class="tag-pill">오늘 없음</span>
+            </div>
+          </div>`;
+      }
+      const rangeLabel = `${range[0]}~${range[1]}강`;
+      const units = unitsFromRange(range);
+      const loadedCount = bookWords.filter(w => units.includes(w.unit)).length;
+      const done = isPlanStepDone(dayObj.day, m.num);
+      return `
+        <div class="panel" style="border-color:${done ? "var(--matcha)" : "var(--line)"};">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong style="font-size:15px;">${m.name}</strong>
+                <span class="tag-pill unit">${rangeLabel}</span>
+                <span class="tag-pill">${m.time}</span>
+              </div>
+              <p class="sub" style="margin-top:4px;">${m.desc}${loadedCount > 0 ? ` · 현재 ${loadedCount}단어 있음` : " · 아직 단어 미등록"}</p>
+            </div>
+            <button class="btn btn-sm ${done ? "btn-know" : ""}" data-pdone="${m.num}">${done ? "완료 ✓" : "완료 체크"}</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${loadedCount > 0
+              ? `<button class="btn btn-primary btn-sm" data-pstart="${m.num}">▶ ${rangeLabel} 바로 복습하기</button>`
+              : `<span style="font-size:12.5px; color:var(--ink-faint);">사진 보내주면 이 강도 채워 줄게!</span>`
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    area.querySelectorAll("[data-pdone]").forEach(btn => {
+      btn.onclick = () => {
+        const n = parseInt(btn.getAttribute("data-pdone"), 10);
+        togglePlanStep(dayObj.day, n);
+        renderPlan();
+      };
+    });
+
+    area.querySelectorAll("[data-pstart]").forEach(btn => {
+      btn.onclick = () => {
+        const n = parseInt(btn.getAttribute("data-pstart"), 10);
+        const m = meta.find(x => x.num === n);
+        const range = dayObj["s" + n];
+        const units = unitsFromRange(range).filter(u => existingUnits.has(u));
+        studyUnits = units;
+        studyFilter = m.filter;
+        sessionStorage.setItem("ui:filter", studyFilter);
+        currentIndex = 0;
+        isFlipped = false;
+        syncFilterChips();
+        switchTab("study");
+        showToast(`${dayObj.title} ${m.name.split("·")[0].trim()} 시작!`);
+      };
+    });
+  }
+
+  function renderBookshelf() {
+    const allWords = loadAllWords();
+    const books = getSavedBooks();
+    document.getElementById("streakBadge").textContent = "🔥 " + getStreak();
+    document.getElementById("backToShelfBtn").classList.add("hidden");
+    document.getElementById("brandBadge").classList.remove("hidden");
+    document.getElementById("headerTitle").textContent = "말차 영단어장";
+    document.getElementById("headerSub").textContent = "단어장을 골라 복습해 보세요";
+
+    const grid = document.getElementById("shelfGrid");
+    if (books.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">단어장이 없어요. 아래에서 새 단어장을 만들어 보세요!</div>`;
+      return;
+    }
+    grid.innerHTML = books.map(book => {
+      const bw = allWords.filter(w => (w.book || "경선식 영단어") === book);
+      const total = bw.length;
+      const known = bw.filter(w => w.known).length;
+      const units = getExistingUnits(bw);
+      const pct = total ? Math.round((known / total) * 100) : 0;
+      const subText = total === 0 ? "아직 비어 있어요" : `${units.length}개 강 · ${total}단어`;
+      const isConfirming = pendingDeleteBook === book;
+      return `
+        <div class="book-card" data-open-book="${escapeHtml(book)}" role="button" tabindex="0">
+          <div class="book-spine"></div>
+          <div class="book-head">
+            <div>
+              <h3 class="book-title">${escapeHtml(book)}</h3>
+              <p class="book-sub">${subText}</p>
+            </div>
+            <span class="tag-pill ${total > 0 && known === total ? "known" : ""}">${known}/${total}</span>
+          </div>
+          <div class="book-footer">
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+          <div class="book-del-row">
+            ${isConfirming
+              ? `<button class="btn btn-sm" data-cancel-book="${escapeHtml(book)}" type="button">취소</button>
+                 <button class="btn btn-sm btn-danger" data-confirm-del-book="${escapeHtml(book)}" type="button">삭제 확인</button>`
+              : `<button class="btn btn-sm" data-del-book="${escapeHtml(book)}" type="button">삭제</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-open-book]").forEach(card => {
+      card.onclick = (e) => {
+        if (e.target.closest("button")) return;
+        pendingDeleteBook = null;
+        openBook(card.getAttribute("data-open-book"));
+      };
+    });
+    grid.querySelectorAll("[data-del-book]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        pendingDeleteBook = btn.getAttribute("data-del-book");
+        renderBookshelf();
+      };
+    });
+    grid.querySelectorAll("[data-cancel-book]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        pendingDeleteBook = null;
+        renderBookshelf();
+      };
+    });
+    grid.querySelectorAll("[data-confirm-del-book]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        deleteBook(btn.getAttribute("data-confirm-del-book"));
+      };
+    });
+  }
+
+  function openBook(bookName) {
+    currentBook = bookName;
+    currentView = "book";
+    studyUnits = [];
+    listUnits = [];
+    currentIndex = 0;
+    isFlipped = false;
+    sessionStorage.setItem("mv_ui:book", bookName);
+    sessionStorage.setItem("mv_ui:view", "book");
+    renderView();
+  }
+
+  function updateProgress(bookWords, selectedUnits) {
+    const hasFilter = Array.isArray(selectedUnits) && selectedUnits.length > 0;
+    const scoped = hasFilter
+      ? bookWords.filter(w => selectedUnits.includes(w.unit || "1강"))
+      : bookWords;
+    const total = scoped.length;
+    const known = scoped.filter(w => w.known).length;
+    const pct = total ? Math.round((known / total) * 100) : 0;
+    document.getElementById("progressLabel").textContent =
+      hasFilter ? `${selectedUnits.join(" · ")} 암기 현황` : `${currentBook} 암기 현황`;
+    document.getElementById("progressText").textContent = `${known} / ${total} 외움`;
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("streakBadge").textContent = "🔥 " + getStreak();
+  }
+
+  function renderUnitStrips(bookWords) {
+    const units = getExistingUnits(bookWords);
+    studyUnits = studyUnits.filter(u => units.includes(u));
+    listUnits = listUnits.filter(u => units.includes(u));
+
+    const studyStrip = document.getElementById("studyUnitStrip");
+    if (units.length === 0) {
+      studyStrip.innerHTML = "";
+    } else {
+      studyStrip.innerHTML =
+        `<button class="chip ${studyUnits.length === 0 ? "active" : ""}" data-sunit="ALL">전체 (${bookWords.length})</button>` +
+        units.map(u => {
+          const cnt = bookWords.filter(w => w.unit === u).length;
+          const active = studyUnits.includes(u);
+          return `<button class="chip ${active ? "active" : ""}" data-sunit="${escapeHtml(u)}">${escapeHtml(u)} (${cnt})</button>`;
+        }).join("");
+      studyStrip.querySelectorAll("[data-sunit]").forEach(b => {
+        b.onclick = () => {
+          const val = b.getAttribute("data-sunit");
+          if (val === "ALL") studyUnits = [];
+          else if (studyUnits.includes(val)) studyUnits = studyUnits.filter(x => x !== val);
+          else studyUnits = [...studyUnits, val].sort(compareUnitNames);
+          currentIndex = 0;
+          isFlipped = false;
+          renderStudy();
+        };
+      });
+    }
+
+    const listStrip = document.getElementById("listUnitStrip");
+    if (units.length <= 1) {
+      listStrip.innerHTML = "";
+    } else {
+      listStrip.innerHTML =
+        `<button class="chip ${listUnits.length === 0 ? "active" : ""}" data-lunit="ALL">전체 (${bookWords.length})</button>` +
+        units.map(u => {
+          const cnt = bookWords.filter(w => w.unit === u).length;
+          const active = listUnits.includes(u);
+          return `<button class="chip ${active ? "active" : ""}" data-lunit="${escapeHtml(u)}">${escapeHtml(u)} (${cnt})</button>`;
+        }).join("");
+      listStrip.querySelectorAll("[data-lunit]").forEach(b => {
+        b.onclick = () => {
+          const val = b.getAttribute("data-lunit");
+          if (val === "ALL") listUnits = [];
+          else if (listUnits.includes(val)) listUnits = listUnits.filter(x => x !== val);
+          else listUnits = [...listUnits, val].sort(compareUnitNames);
+          renderList();
+        };
+      });
+    }
+
+    const addUnits = getSelectableUnits(bookWords);
+    const addStrip = document.getElementById("addUnitChips");
+    addStrip.innerHTML = addUnits.map(u =>
+      `<button class="chip ${targetUnit === u ? "active" : ""}" data-aunit="${escapeHtml(u)}">${escapeHtml(u)}</button>`
+    ).join("");
+    addStrip.querySelectorAll("[data-aunit]").forEach(b => {
+      b.onclick = () => {
+        targetUnit = b.getAttribute("data-aunit");
+        sessionStorage.setItem("mv_ui:targetUnit", targetUnit);
+        renderUnitStrips(getBookWords(loadAllWords()));
+      };
+    });
+  }
+
+  function speak(text, ev) {
+    if (ev) ev.stopPropagation();
+    if (!("speechSynthesis" in window)) {
+      showToast("이 브라우저에서는 발음 재생을 지원하지 않아요");
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (_) {
+      showToast("발음 재생에 실패했어요");
+    }
+  }
+
+  function hashRank(id, seed) {
+    let h = 2166136261 ^ Math.floor(seed * 1000000);
+    for (let i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getStudyPool(bookWords) {
+    const byUnit = studyUnits.length === 0 ? bookWords : bookWords.filter(w => studyUnits.includes(w.unit || "1강"));
+    let pool = byUnit;
+    if (studyFilter === "unlearned") pool = byUnit.filter(w => !w.known);
+    else if (studyFilter === "starred") pool = byUnit.filter(w => !!w.starred);
+    if (isShuffled) {
+      pool = [...pool].sort((a, b) => hashRank(a.id, shuffleSeed) - hashRank(b.id, shuffleSeed));
+    }
+    return pool;
+  }
+
+  function renderStudy() {
+    const bookWords = getBookWords(loadAllWords());
+    renderUnitStrips(bookWords);
+    updateProgress(bookWords, studyUnits);
+    const pool = getStudyPool(bookWords);
+    const area = document.getElementById("studyArea");
+
+    if (bookWords.length === 0) {
+      area.innerHTML = `
+        <div class="empty-state">
+          <p style="margin:0 0 8px; font-size:22px;">📗</p>
+          <p style="margin:0 0 8px; font-weight:700; color:var(--ink);"><strong>${escapeHtml(currentBook)}</strong>에 아직 단어가 없어요</p>
+          <p style="margin:0 0 16px; font-size:13.5px;">'단어 추가' 탭에서 단어를 넣어 바로 복습해 보세요!</p>
+          <button class="btn btn-primary btn-sm" id="goAddBtn">단어 추가하러 가기</button>
+        </div>`;
+      document.getElementById("goAddBtn").onclick = () => switchTab("add");
+      return;
+    }
+
+    if (pool.length === 0) {
+      const unitDesc = studyUnits.length === 0 ? "전체" : studyUnits.join(" · ");
+      const msg = studyFilter === "starred"
+        ? "⭐ 별표로 고른 단어가 아직 없어요! 카드나 단어 목록에서 별표를 눌러 보세요."
+        : `${escapeHtml(unitDesc)} 단어를 다 외웠어요!`;
+      area.innerHTML = `
+        <div class="empty-state">
+          <p style="margin:0 0 8px; font-size:22px;">${studyFilter === "starred" ? "⭐" : "🍵"}</p>
+          <p style="margin:0 0 8px; font-weight:700; color:var(--ink);">${msg}</p>
+          <p style="margin:0 0 16px; font-size:13.5px;">'전체' 필터로 다시 복습하거나 새 단어를 추가해 보세요.</p>
+          <button class="btn btn-primary btn-sm" id="switchAllBtn">전체 단어 다시 보기</button>
+        </div>`;
+      document.getElementById("switchAllBtn").onclick = () => {
+        studyFilter = "all";
+        sessionStorage.setItem("mv_ui:filter", "all");
+        syncFilterChips();
+        currentIndex = 0;
+        renderStudy();
+      };
+      return;
+    }
+
+    if (currentIndex >= pool.length) currentIndex = 0;
+    const item = pool[currentIndex];
+
+    if (studyMode === "card") renderFlashcard(area, item, pool.length);
+    else renderQuiz(area, item, bookWords, pool.length);
+  }
+
+  function undoLastKnown() {
+    if (!lastKnownUndo) return;
+    const raw = localStorage.getItem(KEY_PREFIX + lastKnownUndo.id);
+    if (raw) {
+      try {
+        const w = JSON.parse(raw);
+        w.known = lastKnownUndo.prevKnown;
+        w.wrong = lastKnownUndo.prevWrong;
+        saveWordItem(w);
+      } catch (_) {}
+    } else {
+      const seed = SEED_WORDS.find(s => s.id === lastKnownUndo.id);
+      if (seed) {
+        saveWordItem({ ...seed, known: lastKnownUndo.prevKnown, starred: false, wrong: lastKnownUndo.prevWrong, addedAt: 0 });
+      }
+    }
+    setStreak(lastKnownUndo.prevStreak);
+    const undoneEn = lastKnownUndo.en;
+    const undoneId = lastKnownUndo.id;
+    lastKnownUndo = null;
+    isFlipped = false;
+    showToast(`"${undoneEn}" 외움 취소했어요`);
+    const bookWords = getBookWords(loadAllWords());
+    const pool = getStudyPool(bookWords);
+    const idx = pool.findIndex(w => w.id === undoneId);
+    if (idx >= 0) currentIndex = idx;
+    renderStudy();
+  }
+
+  function renderUndoBannerHtml() {
+    if (!lastKnownUndo) return "";
+    return `<button class="btn btn-undo" id="btnUndoKnown" type="button">↩ 방금 "${escapeHtml(lastKnownUndo.en)}" 외움 취소하기</button>`;
+  }
+
+  function bindUndoBanner() {
+    const ubtn = document.getElementById("btnUndoKnown");
+    if (ubtn) ubtn.onclick = undoLastKnown;
+  }
+
+  function renderFlashcard(area, item, total) {
+    const canSpeak = "speechSynthesis" in window;
+    const isCardDelConfirm = pendingCardDeleteId === item.id;
+    area.innerHTML = `
+      <div class="stage">
+        <div class="flashcard ${isFlipped ? "flipped" : ""}" id="flashcard">
+          <div class="face face-front">
+            <div class="face-top">
+              <span>${currentIndex + 1} / ${total}</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+                <button class="speak-btn" id="starBtnFront" type="button">${item.starred ? "⭐" : "☆"}</button>
+                ${canSpeak ? `<button class="speak-btn" id="speakBtnFront" type="button">🔊 발음</button>` : ""}
+                <button class="speak-btn" id="delBtnFront" type="button" style="${isCardDelConfirm ? "background:var(--rose-soft);color:var(--rose);border-color:transparent;" : ""}">${isCardDelConfirm ? "삭제 확인" : "🗑️"}</button>
+                <span class="tag-pill unit">${escapeHtml(item.unit || "1강")}</span>
+                <span class="tag-pill ${item.known ? "known" : ""}">${item.known ? "외움" : "복습 중"}</span>
+              </div>
+            </div>
+            <div class="face-center">
+              <h2 class="word-en">${escapeHtml(item.en)}</h2>
+              ${(item.phonetic || item.pos) ? `<div class="word-pos">${escapeHtml([item.phonetic, item.pos].filter(Boolean).join(" · "))}</div>` : ""}
+            </div>
+            <div class="face-hint">카드를 탭해서 뜻 확인하기</div>
+          </div>
+
+          <div class="face face-back">
+            <div class="face-top">
+              <span>${escapeHtml(item.en)}</span>
+              <div style="display:flex; gap:6px;">
+                <span class="tag-pill unit">${escapeHtml(item.unit || "1강")}</span>
+                <span class="tag-pill ${item.known ? "known" : ""}">${item.known ? "외움" : "복습 중"}</span>
+              </div>
+            </div>
+            <div class="face-center">
+              <p class="word-ko">${escapeHtml(item.ko)}</p>
+              ${item.ex ? `<div class="word-ex">${escapeHtml(item.ex)}</div>` : ""}
+            </div>
+            <div class="face-hint">다시 탭하면 앞면으로</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn btn-again" id="btnAgain">다시 볼래요</button>
+        <button class="btn ${item.known ? "" : "btn-know"}" id="btnKnow">${item.known ? "외움 취소 ↩" : "외웠어요 ✓"}</button>
+      </div>
+      ${renderUndoBannerHtml()}
+    `;
+
+    document.getElementById("flashcard").onclick = (e) => {
+      if (e.target.closest("button")) return;
+      isFlipped = !isFlipped;
+      document.getElementById("flashcard").classList.toggle("flipped", isFlipped);
+    };
+
+    const sb = document.getElementById("speakBtnFront");
+    if (sb) sb.onclick = (e) => speak(item.en, e);
+
+    const starBtn = document.getElementById("starBtnFront");
+    if (starBtn) starBtn.onclick = (e) => {
+      e.stopPropagation();
+      item.starred = !item.starred;
+      saveWordItem(item);
+      starBtn.textContent = item.starred ? "⭐" : "☆";
+      showToast(item.starred ? "고른 단어에 추가!" : "별표 해제");
+    };
+
+    const delBtn = document.getElementById("delBtnFront");
+    if (delBtn) delBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (pendingCardDeleteId === item.id) {
+        localStorage.setItem(KEY_PREFIX + item.id, JSON.stringify({ id: item.id, deleted: true }));
+        pendingCardDeleteId = null;
+        isFlipped = false;
+        showToast(`"${item.en}" 단어를 삭제했어요`);
+        renderStudy();
+      } else {
+        pendingCardDeleteId = item.id;
+        renderStudy();
+      }
+    };
+
+    document.getElementById("btnAgain").onclick = () => {
+      pendingCardDeleteId = null;
+      lastKnownUndo = null;
+      item.known = false;
+      item.wrong = (item.wrong || 0) + 1;
+      saveWordItem(item);
+      setStreak(0);
+      isFlipped = false;
+      currentIndex = (currentIndex + 1) % total;
+      renderStudy();
+    };
+
+    document.getElementById("btnKnow").onclick = () => {
+      pendingCardDeleteId = null;
+      if (item.known) {
+        item.known = false;
+        saveWordItem(item);
+        lastKnownUndo = null;
+        isFlipped = false;
+        showToast("외움 상태를 취소했어요");
+        renderStudy();
+        return;
+      }
+      lastKnownUndo = {
+        id: item.id,
+        en: item.en,
+        prevKnown: !!item.known,
+        prevWrong: item.wrong || 0,
+        prevStreak: getStreak()
+      };
+      item.known = true;
+      saveWordItem(item);
+      setStreak(getStreak() + 1);
+      isFlipped = false;
+      currentIndex += 1;
+      showToast("외움 체크 완료!");
+      renderStudy();
+    };
+
+    bindUndoBanner();
+  }
+
+  function renderQuiz(area, item, bookWords, total) {
+    if (bookWords.length < 2) {
+      area.innerHTML = `<div class="empty-state">4지선다 퀴즈를 풀려면 이 단어장에 단어가 최소 2개 이상 필요해요!</div>`;
+      return;
+    }
+    quizAnswered = false;
+    const others = bookWords.filter(w => w.id !== item.id);
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    const choices = [item, ...others.slice(0, 3)];
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+
+    area.innerHTML = `
+      <div class="quiz-box">
+        <div class="face-top">
+          <span>퀴즈 ${currentIndex + 1} / ${total}</span>
+          <div style="display:flex; gap:6px;">
+            <span class="tag-pill unit">${escapeHtml(item.unit || "1강")}</span>
+            <span class="tag-pill">${item.pos ? escapeHtml(item.pos) : "뜻 맞히기"}</span>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h2 class="word-en">${escapeHtml(item.en)}</h2>
+          ${item.ex ? `<div class="word-ex" style="margin-top:10px;">${escapeHtml(item.ex)}</div>` : ""}
+        </div>
+        <div class="quiz-options" id="quizOpts">
+          ${choices.map(c => `<button class="opt-btn" data-id="${escapeHtml(c.id)}">${escapeHtml(c.ko)}</button>`).join("")}
+        </div>
+        <button class="btn btn-primary hidden" id="nextQuizBtn">다음 문제 →</button>
+        <div id="quizUndoSlot"></div>
+      </div>
+    `;
+
+    const opts = area.querySelectorAll(".opt-btn");
+    opts.forEach(btn => {
+      btn.onclick = () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const picked = btn.getAttribute("data-id");
+        const isCorrect = picked === item.id;
+        opts.forEach(b => {
+          if (b.getAttribute("data-id") === item.id) b.classList.add("correct");
+          else if (b === btn && !isCorrect) b.classList.add("wrong");
+        });
+        if (isCorrect) {
+          lastKnownUndo = {
+            id: item.id,
+            en: item.en,
+            prevKnown: !!item.known,
+            prevWrong: item.wrong || 0,
+            prevStreak: getStreak()
+          };
+          item.known = true;
+          saveWordItem(item);
+          setStreak(getStreak() + 1);
+          showToast("정답! 🔥");
+          const undoSlot = document.getElementById("quizUndoSlot");
+          if (undoSlot) {
+            undoSlot.innerHTML = renderUndoBannerHtml();
+            bindUndoBanner();
+          }
+        } else {
+          lastKnownUndo = null;
+          item.known = false;
+          item.wrong = (item.wrong || 0) + 1;
+          saveWordItem(item);
+          setStreak(0);
+        }
+        updateProgress(getBookWords(loadAllWords()), studyUnits);
+        document.getElementById("nextQuizBtn").classList.remove("hidden");
+      };
+    });
+
+    document.getElementById("nextQuizBtn").onclick = () => {
+      currentIndex += 1;
+      renderStudy();
+    };
+  }
+
+  function renderList() {
+    const bookWords = getBookWords(loadAllWords());
+    renderUnitStrips(bookWords);
+    updateProgress(bookWords, listUnits);
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const filtered = bookWords.filter(w => {
+      if (listUnits.length > 0 && !listUnits.includes(w.unit || "1강")) return false;
+      if (listFilter === "unlearned" && w.known) return false;
+      if (listFilter === "known" && !w.known) return false;
+      if (q && !w.en.toLowerCase().includes(q) && !w.ko.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const listEl = document.getElementById("wordList");
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">조건에 맞는 단어가 없어요</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(w => `
+      <div class="word-item">
+        <div class="word-item-main">
+          <div class="word-item-en">
+            <span>${escapeHtml(w.en)}</span>
+            <span class="tag-pill unit">${escapeHtml(w.unit || "1강")}</span>
+            ${w.pos ? `<span class="tag-pill">${escapeHtml(w.pos)}</span>` : ""}
+            <span class="tag-pill ${w.known ? "known" : ""}">${w.known ? "외움" : "미암기"}</span>
+          </div>
+          <div class="word-item-ko">${escapeHtml(w.ko)}</div>
+          ${w.ex ? `<div class="word-item-ex">${escapeHtml(w.ex)}</div>` : ""}
+        </div>
+        <div class="word-item-actions">
+          <button class="btn btn-sm" data-star="${escapeHtml(w.id)}">${w.starred ? "⭐" : "☆"}</button>
+          <button class="btn btn-sm" data-toggle="${escapeHtml(w.id)}">${w.known ? "외움 취소" : "외움 체크"}</button>
+          ${pendingDeleteId === w.id
+            ? `<button class="btn btn-sm" data-cancel-del="${escapeHtml(w.id)}">취소</button>
+               <button class="btn btn-sm btn-danger" data-confirm-del="${escapeHtml(w.id)}">삭제 확인</button>`
+            : `<button class="btn btn-sm" data-del="${escapeHtml(w.id)}">삭제</button>`
+          }
+        </div>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll("[data-star]").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-star");
+        const w = bookWords.find(x => x.id === id);
+        if (!w) return;
+        w.starred = !w.starred;
+        saveWordItem(w);
+        renderList();
+      };
+    });
+
+    listEl.querySelectorAll("[data-toggle]").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-toggle");
+        const w = bookWords.find(x => x.id === id);
+        if (!w) return;
+        w.known = !w.known;
+        saveWordItem(w);
+        renderList();
+      };
+    });
+
+    listEl.querySelectorAll("[data-del]").forEach(btn => {
+      btn.onclick = () => {
+        pendingDeleteId = btn.getAttribute("data-del");
+        renderList();
+      };
+    });
+
+    listEl.querySelectorAll("[data-cancel-del]").forEach(btn => {
+      btn.onclick = () => {
+        pendingDeleteId = null;
+        renderList();
+      };
+    });
+
+    listEl.querySelectorAll("[data-confirm-del]").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-confirm-del");
+        localStorage.setItem(KEY_PREFIX + id, JSON.stringify({ id, deleted: true }));
+        pendingDeleteId = null;
+        showToast("단어를 지웠어요");
+        renderList();
+      };
+    });
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    sessionStorage.setItem("mv_ui:tab", tab);
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+    });
+    document.getElementById("tab-study").classList.toggle("hidden", tab !== "study");
+    document.getElementById("tab-plan").classList.toggle("hidden", tab !== "plan");
+    document.getElementById("tab-list").classList.toggle("hidden", tab !== "list");
+    document.getElementById("tab-add").classList.toggle("hidden", tab !== "add");
+
+    if (tab === "study") renderStudy();
+    else if (tab === "plan") renderPlan();
+    else if (tab === "list") renderList();
+    else {
+      const bookWords = getBookWords(loadAllWords());
+      renderUnitStrips(bookWords);
+      updateProgress(bookWords, []);
+    }
+  }
+
+  function renderView() {
+    if (currentView === "books") {
+      document.getElementById("view-books").classList.remove("hidden");
+      document.getElementById("view-book").classList.add("hidden");
+      renderBookshelf();
+    } else {
+      document.getElementById("view-books").classList.add("hidden");
+      document.getElementById("view-book").classList.remove("hidden");
+      document.getElementById("backToShelfBtn").classList.remove("hidden");
+      document.getElementById("brandBadge").classList.add("hidden");
+      document.getElementById("headerTitle").textContent = currentBook;
+      document.getElementById("headerSub").textContent = "강별로 묶어서 복습하기";
+      syncModeChips();
+      syncFilterChips();
+      switchTab(activeTab);
+    }
+  }
+
+  function syncModeChips() {
+    document.querySelectorAll("#modeChips .chip").forEach(c => {
+      c.classList.toggle("active", c.getAttribute("data-mode") === studyMode);
+    });
+  }
+
+  function syncFilterChips() {
+    document.querySelectorAll("#filterChips .chip[data-filter]").forEach(c => {
+      c.classList.toggle("active", c.getAttribute("data-filter") === studyFilter);
+    });
+    const sb = document.getElementById("shuffleToggleBtn");
+    if (sb) sb.classList.toggle("active", isShuffled);
+  }
+
+  document.getElementById("backToShelfBtn").onclick = () => {
+    currentView = "books";
+    sessionStorage.setItem("mv_ui:view", "books");
+    renderView();
+  };
+
+  document.getElementById("addBookBtn").onclick = () => {
+    const val = document.getElementById("newBookInput").value.trim();
+    if (!val) return;
+    saveBookName(val);
+    document.getElementById("newBookInput").value = "";
+    showToast(`"${val}" 단어장을 만들었어요!`);
+    renderBookshelf();
+  };
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+  });
+
+  document.querySelectorAll("#modeChips .chip").forEach(c => {
+    c.onclick = () => {
+      studyMode = c.getAttribute("data-mode");
+      sessionStorage.setItem("mv_ui:mode", studyMode);
+      isFlipped = false;
+      syncModeChips();
+      renderStudy();
+    };
+  });
+
+  document.querySelectorAll("#filterChips .chip[data-filter]").forEach(c => {
+    c.onclick = () => {
+      studyFilter = c.getAttribute("data-filter");
+      sessionStorage.setItem("mv_ui:filter", studyFilter);
+      currentIndex = 0;
+      isFlipped = false;
+      syncFilterChips();
+      renderStudy();
+    };
+  });
+
+  document.getElementById("shuffleToggleBtn").onclick = () => {
+    isShuffled = !isShuffled;
+    sessionStorage.setItem("mv_ui:shuffle", isShuffled ? "1" : "0");
+    if (isShuffled) shuffleSeed = Math.random();
+    currentIndex = 0;
+    isFlipped = false;
+    syncFilterChips();
+    showToast(isShuffled ? "🔀 무작위 순서로 섞었어요!" : "원래 순서대로 볼게요");
+    renderStudy();
+  };
+
+  document.querySelectorAll("#listFilterChips .chip").forEach(c => {
+    c.onclick = () => {
+      listFilter = c.getAttribute("data-lfilter");
+      document.querySelectorAll("#listFilterChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderList();
+    };
+  });
+
+  document.getElementById("searchInput").oninput = () => renderList();
+
+  document.getElementById("addUnitBtn").onclick = () => {
+    const val = document.getElementById("customUnitInput").value.trim();
+    if (!val) return;
+    saveCustomUnit(val);
+    targetUnit = val;
+    sessionStorage.setItem("mv_ui:targetUnit", targetUnit);
+    document.getElementById("customUnitInput").value = "";
+    renderUnitStrips(getBookWords(loadAllWords()));
+    showToast(`"${val}" 선택됨`);
+  };
+
+  document.getElementById("addSingleBtn").onclick = () => {
+    const en = document.getElementById("addEn").value.trim();
+    const ko = document.getElementById("addKo").value.trim();
+    const ex = document.getElementById("addEx").value.trim();
+    if (!en || !ko) {
+      showToast("영단어와 뜻을 둘 다 적어줘!");
+      return;
+    }
+    const id = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    saveWordItem({ id, book: currentBook, unit: targetUnit, en, ko, ex, known: false, starred: false, wrong: 0, addedAt: Date.now() });
+    document.getElementById("addEn").value = "";
+    document.getElementById("addKo").value = "";
+    document.getElementById("addEx").value = "";
+    const bw = getBookWords(loadAllWords());
+    renderUnitStrips(bw);
+    updateProgress(bw, []);
+    showToast(`${currentBook} ${targetUnit}에 "${en}" 추가!`);
+  };
+
+  document.getElementById("addBulkBtn").onclick = () => {
+    const raw = document.getElementById("bulkInput").value;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let added = 0;
+    const now = Date.now();
+    lines.forEach((line, idx) => {
+      const m = line.match(/^([^:\-\t]+?)\s*(?::|-|\t)\s*(.+)$/);
+      if (!m) return;
+      const en = m[1].trim();
+      const ko = m[2].trim();
+      if (!en || !ko) return;
+      const id = "u_" + (now + idx) + "_" + Math.random().toString(36).slice(2, 5);
+      saveWordItem({ id, book: currentBook, unit: targetUnit, en, ko, ex: "", known: false, starred: false, wrong: 0, addedAt: now + idx });
+      added++;
+    });
+    if (added === 0) {
+      showToast("형식(단어 : 뜻)에 맞게 적어줘!");
+      return;
+    }
+    document.getElementById("bulkInput").value = "";
+    const bw = getBookWords(loadAllWords());
+    renderUnitStrips(bw);
+    updateProgress(bw, []);
+    showToast(`${currentBook} ${targetUnit}에 ${added}개 추가!`);
+  };
+
+  renderView();
+})();
+</script>
+</body>
+</html>
